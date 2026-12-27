@@ -26,11 +26,12 @@ Status legend: `[x]` done and verified, `[ ]` pending, `[~]` partially done (see
 - [~] Verified with `docker compose up` (Docker/WSL unavailable on this Windows host; will verify in GitHub Actions in H6)
 
 ## H2 Tools
-- [ ] Services + 8 tools with Pydantic I/O and limits
-- [ ] Tool registry shared by agent and MCP
-- [ ] Unit tests incl. edge cases (empty range, month end, leap year)
-- [ ] Integration tests against seeded Postgres
-- [ ] MCP stdio server + test (list tools, call one)
+- [x] Services + 8 tools with Pydantic I/O and limits (`app/services/finance.py`, `app/tools/schemas.py`)
+- [x] Tool registry shared by agent and MCP (`app/tools/registry.py`)
+- [x] Unit tests incl. edge cases (empty range, month end, leap year, invalid category, limits, ±5% & gap)
+- [x] Integration tests against seeded Postgres (exact 6 anomalies, 5 active + 1 ended subs, raw SQL match)
+- [x] MCP stdio server + test (list 8 tools, call `list_categories`, `get_spending_total`, and error path)
+- Verified: ruff, mypy, pytest --cov (24 passed, 90.44% coverage)
 
 ## H3 Agent & API
 - [ ] `LLMClient` OpenAI-compatible + `FakeLLM`
