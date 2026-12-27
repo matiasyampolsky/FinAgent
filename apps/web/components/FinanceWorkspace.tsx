@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 
 import { DemoBanner } from "@/components/DemoBanner";
+import { MarkdownMessage } from "@/components/MarkdownMessage";
 import { SummarySidebar } from "@/components/SummarySidebar";
 import { ToolCallsPanel } from "@/components/ToolCallsPanel";
 import { formatMonthLabel } from "@/lib/format";
@@ -226,7 +227,11 @@ export function FinanceWorkspace({ initialMonth }: FinanceWorkspaceProps) {
                     <p className="sr-only">
                       {msg.role === "user" ? "You said:" : "FinAgent replied:"}
                     </p>
-                    <p className="whitespace-pre-wrap">{msg.content}</p>
+                    {msg.role === "assistant" ? (
+                      <MarkdownMessage content={msg.content} />
+                    ) : (
+                      <p className="whitespace-pre-wrap">{msg.content}</p>
+                    )}
                     {msg.role === "assistant" && (
                       <ToolCallsPanel
                         toolCalls={msg.toolCalls ?? []}
