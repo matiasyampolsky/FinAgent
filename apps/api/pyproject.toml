@@ -26,6 +26,12 @@ dev = [
 [tool.uv]
 package = false
 
+[tool.vercel]
+entrypoint = "app.main:app"
+
+[tool.vercel.scripts]
+build = "python -m scripts.vercel_build"
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"

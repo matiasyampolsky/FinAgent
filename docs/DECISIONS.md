@@ -86,3 +86,15 @@ and `LLM_MODEL`.
 - **Vercel Hobby (Web)**: 100 GB Fast Data Transfer, 10 GB Fast Origin Transfer, 1M invocations,
   Fluid Compute max duration up to 300 s. Proxy API routes set `export const maxDuration = 60;`
   to tolerate Render free-tier cold starts cleanly.
+
+## D12. Vercel Services single-project deploy with private backend binding
+Both services deploy together on Vercel project `fin-agent` via [`vercel.json`](../vercel.json)
+using **Vercel Services** (*Beta on all plans*):
+- `frontend` (`apps/web`, Next.js) owns the public catch-all `/(.*)` and reaches `backend`
+  privately via the `API_BASE_URL` service binding (injected automatically by Vercel).
+- `backend` (`apps/api`, FastAPI Python runtime) exposes only `/health` publicly; all `/api/*`
+  FastAPI endpoints are **unreachable from the public internet** and only accessible through
+  Next.js's authenticated proxy routes (owner session cookie + `X-API-Key` header).
+- `apps/api/scripts/vercel_build.py` runs Alembic migrations + idempotent seed during build when a
+  non-local `DATABASE_URL` (e.g. Neon Postgres via Vercel Marketplace) is present.
+- `render.yaml` remains in the repository as an alternative Docker backend deployment target.
