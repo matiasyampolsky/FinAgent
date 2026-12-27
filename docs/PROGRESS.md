@@ -1,0 +1,63 @@
+# Progress
+
+Status legend: `[x]` done and verified, `[ ]` pending, `[~]` partially done (see note).
+
+## Plan (brief)
+
+| Milestone | Scope | Acceptance check |
+|---|---|---|
+| H1 Base | Repo skeleton, config, SQLAlchemy models, Alembic migration, deterministic seed, `/health`, Dockerfiles, `docker-compose.yml`, Makefile | `docker compose up` → migrations + seed run, `curl /health` returns `ok` |
+| H2 Tools | 8 Pydantic tools in one registry, services layer, unit + integration tests, MCP stdio server + test | `make test` green, MCP test lists 8 tools and calls one |
+| H3 Agent & API | `LLMClient` (OpenAI-compatible + FakeLLM), own tool loop, memory, `agent_runs`, `/api/chat`, `/api/conversations/{id}`, `/api/summary`, errors, rate limits, CORS, JSON logs, auth | 6 spec questions answered correctly with a real LLM (script output saved) |
+| H4 Web | Next.js single screen: login, chat, suggestions, tool panel, summary sidebar, states, a11y | Manual browser run with screenshots + Playwright E2E |
+| H5 Evals | 40 cases, independent expected values, `make eval`, `evals/report.md` | Report generated from a real run, ≥ 90 % target |
+| H6 Quality | Coverage ≥ 80 %, GitHub Actions (lint, types, tests, build, Docker boot), README | CI green on GitHub |
+| H7 Deploy | Neon + Render + Vercel | Public URL tested end to end |
+
+## H1 Base
+- [x] Monorepo skeleton, `AGENTS.md`, `docs/SPEC.md`, `docs/DECISIONS.md`, `.env.example`, `.gitignore`
+- [x] Config (pydantic-settings), DB engine/session
+- [x] Models + Alembic initial migration (indexes, CHECK constraints)
+- [x] Deterministic idempotent seed (2000–3000 tx, 6 documented anomalies; 2,206 rows, fingerprint `7543d134...`)
+- [x] `/health` with DB check
+- [x] Dockerfiles + `docker-compose.yml` (db, migrate+seed, api, web) — note: `apps/web/Dockerfile` added in H4
+- [x] Makefile targets
+- [x] Verified locally against PostgreSQL 18.7 (`localhost:5433`): ruff, mypy, pytest (9 passed, 93% cov), seed idempotency x2, `/health` 200 OK
+- [~] Verified with `docker compose up` (Docker/WSL unavailable on this Windows host; will verify in GitHub Actions in H6)
+
+## H2 Tools
+- [ ] Services + 8 tools with Pydantic I/O and limits
+- [ ] Tool registry shared by agent and MCP
+- [ ] Unit tests incl. edge cases (empty range, month end, leap year)
+- [ ] Integration tests against seeded Postgres
+- [ ] MCP stdio server + test (list tools, call one)
+
+## H3 Agent & API
+- [ ] `LLMClient` OpenAI-compatible + `FakeLLM`
+- [ ] Agent loop (6 iterations, 30 s timeout, 2 retries w/ backoff), memory (10 msgs), `agent_runs`
+- [ ] Routes: chat, conversations, summary, health; error envelope
+- [ ] Rate limit per IP, global daily cap, CORS, JSON logs + request id, API key auth
+- [ ] Loop tests with FakeLLM, API tests
+- [ ] 6 spec questions verified with real LLM
+
+## H4 Web
+- [ ] Next.js app (login, chat, suggestions, New chat, tool panel, summary + chart)
+- [ ] Loading / empty / error / retry states, a11y
+- [ ] Vitest unit tests, Playwright E2E
+- [ ] Manual browser verification with screenshots
+
+## H5 Evals
+- [ ] 40 cases (20/8/5/4/3)
+- [ ] Independent expected values
+- [ ] `make eval` + `evals/report.md` from real run
+
+## H6 Quality
+- [ ] Backend coverage ≥ 80 %
+- [ ] GitHub Actions green
+- [ ] README (EN)
+
+## H7 Deploy
+- [ ] Neon DB migrated + seeded
+- [ ] API on Render
+- [ ] Web on Vercel
+- [ ] Public URL tested end to end

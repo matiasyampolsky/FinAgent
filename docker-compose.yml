@@ -1,0 +1,64 @@
+name: finagent
+
+x-api-env: &api-env
+  ENV: ${ENV:-development}
+  DATABASE_URL: postgresql+psycopg://finagent:${POSTGRES_PASSWORD:-finagent}@db:5432/finagent
+  REFERENCE_DATE: ${REFERENCE_DATE:-2026-12-31}
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: finagent
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-finagent}
+      POSTGRES_DB: finagent
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finagent -d finagent"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: ./apps/api
+    command: ["python", "-m", "scripts.seed"]
+    environment: *api-env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build: ./apps/api
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *api-env
+      PORT: "8000"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build: ./apps/web
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      API_BASE_URL: http://api:8000
+      PORT: "3000"
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
