@@ -61,6 +61,7 @@ class OpenAICompatClient:
         last_error: LLMError | None = None
 
         for attempt in range(self.max_retries + 1):
+            response_retry_after: float | None = None
             try:
                 with httpx.Client(timeout=effective_timeout, transport=self._transport) as client:
                     response = client.post(url, json=payload, headers=headers)
@@ -70,6 +71,12 @@ class OpenAICompatClient:
                 if response.status_code == 200:
                     return self._parse_response(response.json())
                 if response.status_code in _RETRYABLE_STATUS_CODES:
+                    raw_retry = response.headers.get("retry-after")
+                    if response.status_code == 429 and raw_retry:
+                        try:
+                            response_retry_after = max(0.0, float(raw_retry))
+                        except ValueError:
+                            response_retry_after = None
                     last_error = LLMError(
                         f"LLM returned transient HTTP {response.status_code}",
                         retryable=True,
@@ -81,7 +88,10 @@ class OpenAICompatClient:
                     )
 
             if attempt < self.max_retries:
-                time.sleep(self.backoff_base_s * (2**attempt))
+                delay = self.backoff_base_s * (2**attempt)
+                if response_retry_after is not None and self.backoff_base_s > 0:
+                    delay = max(delay, min(response_retry_after, effective_timeout))
+                time.sleep(delay)
 
         assert last_error is not None
         raise last_error
@@ -126,11 +136,14 @@ class OpenAICompatClient:
                         f"LLM arguments for tool '{name}' must be a JSON object.",
                         retryable=False,
                     )
+                raw_extra = tc.get("extra_content")
+                extra_content = raw_extra if isinstance(raw_extra, dict) else None
                 parsed_calls.append(
                     ToolCall(
                         id=str(tc.get("id") or f"call_{idx}"),
                         name=name,
                         arguments=args_obj,
+                        extra_content=extra_content,
                     )
                 )
 

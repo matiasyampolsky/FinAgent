@@ -251,6 +251,24 @@ def test_openai_compat_retries_transient_then_succeeds() -> None:
     assert res.tool_calls[0].name == "list_categories"
 
 
+def test_tool_call_extra_content_round_trips(session: Session) -> None:
+    sig = {"google": {"thought_signature": "sig-abc"}}
+    llm = FakeLLM(
+        [
+            LLMResponse(
+                content=None,
+                tool_calls=[
+                    ToolCall(id="c1", name="list_categories", arguments={}, extra_content=sig)
+                ],
+            ),
+            LLMResponse(content="Done."),
+        ]
+    )
+    run_agent(session, llm, _settings(), "List categories")
+    assistant_msg = llm.calls[1][0][-2]
+    assert assistant_msg["tool_calls"][0]["extra_content"] == sig
+
+
 def test_openai_compat_error_paths() -> None:
     missing_key = OpenAICompatClient(base_url="https://example.test", api_key="", model="m")
     with pytest.raises(LLMError, match="not configured"):

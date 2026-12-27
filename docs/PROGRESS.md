@@ -34,12 +34,12 @@ Status legend: `[x]` done and verified, `[ ]` pending, `[~]` partially done (see
 - Verified: ruff, mypy, pytest --cov (24 passed, 90.44% coverage)
 
 ## H3 Agent & API
-- [x] `LLMClient` OpenAI-compatible + `FakeLLM` (`app/llm/`)
+- [x] `LLMClient` OpenAI-compatible + `FakeLLM` (`app/llm/`) — incl. `extra_content` (`thought_signature`) round-trip & 429 `Retry-After` handling
 - [x] Agent loop (6 iterations, 30 s timeout, 2 retries w/ backoff), memory (10 msgs), `agent_runs` (`app/agent/`)
 - [x] Routes: chat, conversations, summary, health; error envelope (`app/routes/`)
 - [x] Rate limit per IP, global daily cap, CORS, JSON logs + request id, API key auth (`app/security.py`)
-- [x] Loop tests with FakeLLM, API tests (`tests/test_agent.py`, `tests/test_api.py`; 40 passed, 92.98% cov)
-- [ ] 6 spec questions verified with real LLM (pending `LLM_API_KEY`)
+- [x] Loop tests with FakeLLM, API tests (`tests/test_agent.py`, `tests/test_api.py`)
+- [x] 6 spec questions verified with real LLM (`gemini-2.5-flash` via Gemini OpenAI-compat endpoint; exact match on all 6 incl. follow-up, comparison, top 5, active/ended subs, 2026 anomalies)
 
 ## H4 Web
 - [x] Next.js app (login, chat, suggestions, New chat, tool panel, summary + chart, `apps/web/`)

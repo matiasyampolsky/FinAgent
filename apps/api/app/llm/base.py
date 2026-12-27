@@ -11,6 +11,8 @@ class ToolCall:
     id: str
     name: str
     arguments: dict[str, Any]
+    # Provider-specific metadata (e.g. Gemini `google.thought_signature`) echoed back across turns.
+    extra_content: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)

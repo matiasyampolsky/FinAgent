@@ -159,20 +159,23 @@ def run_agent(
                     raise LLMError("LLM returned an empty final answer.", retryable=False)
                 break
 
+            serialized_calls: list[dict[str, Any]] = []
+            for tc in response.tool_calls:
+                entry: dict[str, Any] = {
+                    "id": tc.id,
+                    "type": "function",
+                    "function": {
+                        "name": tc.name,
+                        "arguments": json.dumps(tc.arguments),
+                    },
+                }
+                if tc.extra_content is not None:
+                    entry["extra_content"] = tc.extra_content
+                serialized_calls.append(entry)
             assistant_tool_msg: dict[str, Any] = {
                 "role": "assistant",
                 "content": response.content or "",
-                "tool_calls": [
-                    {
-                        "id": tc.id,
-                        "type": "function",
-                        "function": {
-                            "name": tc.name,
-                            "arguments": json.dumps(tc.arguments),
-                        },
-                    }
-                    for tc in response.tool_calls
-                ],
+                "tool_calls": serialized_calls,
             }
             llm_messages.append(assistant_tool_msg)
 
