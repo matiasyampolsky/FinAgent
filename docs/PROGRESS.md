@@ -23,7 +23,7 @@ Status legend: `[x]` done and verified, `[ ]` pending, `[~]` partially done (see
 - [x] Dockerfiles + `docker-compose.yml` (db, migrate+seed, api, web) — note: `apps/web/Dockerfile` added in H4
 - [x] Makefile targets
 - [x] Verified locally against PostgreSQL 18.7 (`localhost:5433`): ruff, mypy, pytest (9 passed, 93% cov), seed idempotency x2, `/health` 200 OK
-- [~] Verified with `docker compose up` (Docker/WSL unavailable on this Windows host; will verify in GitHub Actions in H6)
+- [x] Verified with `docker compose up` (passed in GitHub Actions CI job `Docker Compose boot check` on run `52128831141`)
 
 ## H2 Tools
 - [x] Services + 8 tools with Pydantic I/O and limits (`app/services/finance.py`, `app/tools/schemas.py`)
@@ -50,12 +50,12 @@ Status legend: `[x]` done and verified, `[ ]` pending, `[~]` partially done (see
 ## H5 Evals
 - [x] 40 cases (20/8/5/4/3) in `apps/api/evals/questions.jsonl`
 - [x] Independent expected values (`apps/api/evals/expected.py`, raw SQL only) + scorer/runner (`apps/api/evals/run_eval.py`) + unit tests (44 total API tests, 92.98% cov)
-- [ ] `make eval` + `evals/report.md` from real run (pending `LLM_API_KEY`)
+- [x] `make eval` + `evals/report.md` from real run (`gemini-2.5-flash`, 2026-12-27: **40/40 (100.0%)**, p50=3850 ms, p95=9247 ms, 191,514 in / 6,829 out tokens, `$0.074524 USD`)
 
 ## H6 Quality
 - [x] Backend coverage ≥ 80 % (92.98%)
 - [x] GitHub Actions workflow created (`.github/workflows/ci.yml`: api, web, e2e, docker)
-- [ ] GitHub Actions green on remote
+- [x] GitHub Actions green on remote (`https://github.com/matiasyampolsky/FinAgent/actions/runs/52128831141`: `api`, `web`, `e2e`, `docker` all `success`)
 - [x] README (EN) with problem, Mermaid architecture, security, MCP setup, quickstart, decisions, evals, limitations
 
 ## H7 Deploy

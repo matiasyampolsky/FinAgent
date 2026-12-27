@@ -161,8 +161,26 @@ The offline eval suite lives in [`apps/api/evals/`](apps/api/evals/):
 - **Metrics**: exact integer agorot accuracy, tool selection, p50/p95 latency, token counts, and
   estimated cost in USD. Target: **≥ 90%**.
 
-Run `make eval` (with `LLM_API_KEY` set in `.env`) to generate `apps/api/evals/report.md`.
-*Real-LLM evaluation results will be recorded here once executed with a configured `LLM_API_KEY`.*
+### Latest Verified Results (`gemini-2.5-flash`, 2026-12-27)
+
+Full report: [`apps/api/evals/report.md`](apps/api/evals/report.md)
+
+| Metric | Value |
+|---|---|
+| Overall pass rate | **40 / 40 (100.0%)** (target: ≥ 90%) |
+| Latency (p50 / p95) | 3,850 ms / 9,247 ms |
+| Tokens (input / output) | 191,514 / 6,829 |
+| Estimated cost | `$0.074524 USD` |
+
+| Category | Passed | Total | Rate |
+|---|---:|---:|---:|
+| Simple | 20 | 20 | 100.0% |
+| Comparison | 8 | 8 | 100.0% |
+| Follow-up | 5 | 5 | 100.0% |
+| No data | 4 | 4 | 100.0% |
+| Guardrail / injection | 3 | 3 | 100.0% |
+
+Re-run anytime with `make eval` (requires `LLM_API_KEY` in `.env`).
 
 ---
 
