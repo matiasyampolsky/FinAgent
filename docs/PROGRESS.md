@@ -45,7 +45,7 @@ Status legend: `[x]` done and verified, `[ ]` pending, `[~]` partially done (see
 - [x] Next.js app (login, chat, suggestions, New chat, tool panel, summary + chart, `apps/web/`)
 - [x] Loading / empty / error / retry states, a11y, `"Demo with synthetic data"` banner, server-side proxy
 - [x] Vitest unit tests (11 passed), ESLint, `tsc --noEmit`, standalone build, Playwright E2E (1 passed vs live API + Postgres)
-- [ ] Manual browser verification with screenshots
+- [x] Manual browser verification with screenshots (desktop `1280x800` + mobile `390x844`; 0 console errors, 0 failed requests, no horizontal overflow; verified live Dec 2026 `16,384.10 ILS` and Nov 2026 `19,041.70 ILS` summaries)
 
 ## H5 Evals
 - [x] 40 cases (20/8/5/4/3) in `apps/api/evals/questions.jsonl`
@@ -59,6 +59,7 @@ Status legend: `[x]` done and verified, `[ ]` pending, `[~]` partially done (see
 - [x] README (EN) with problem, Mermaid architecture, security, MCP setup, quickstart, decisions, evals, limitations
 
 ## H7 Deploy
+- [~] Deploy config prepared (`render.yaml`, `maxDuration = 60` on Vercel proxy routes, free-tier limits logged in `docs/DECISIONS.md` D11)
 - [ ] Neon DB migrated + seeded
 - [ ] API on Render
 - [ ] Web on Vercel

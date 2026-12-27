@@ -76,3 +76,13 @@ The OpenAI-compatible client defaults to Gemini's compatibility endpoint
 (`https://generativelanguage.googleapis.com/v1beta/openai/`) with `LLM_MODEL=gemini-2.5-flash`,
 but works with any OpenAI-compatible Chat Completions provider via `LLM_BASE_URL`, `LLM_API_KEY`,
 and `LLM_MODEL`.
+
+## D11. Deploy free-tier limits (verified Dec 2026)
+- **Neon Free (PostgreSQL)**: 100 CU-hours/month, 1 GB storage per project (20 GB account-wide),
+  5 GB egress/month, scales to zero after 5 minutes of inactivity.
+- **Render Free Web Service (API)**: 512 MB RAM, 0.1 CPU, 750 free instance hours/month per
+  workspace, ephemeral disk, spins down after 15 minutes idle (~60 s cold start). Note: Render's
+  free Postgres expires after 30 days, which is why Neon is used for the database.
+- **Vercel Hobby (Web)**: 100 GB Fast Data Transfer, 10 GB Fast Origin Transfer, 1M invocations,
+  Fluid Compute max duration up to 300 s. Proxy API routes set `export const maxDuration = 60;`
+  to tolerate Render free-tier cold starts cleanly.

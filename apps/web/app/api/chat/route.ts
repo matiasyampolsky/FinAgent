@@ -1,5 +1,7 @@
 import { errorJson, isAuthenticated, proxyToBackend } from "@/lib/backend";
 
+export const maxDuration = 60;
+
 export async function POST(request: Request) {
   if (!(await isAuthenticated())) {
     return errorJson(401, "unauthorized", "Please sign in to continue.");
