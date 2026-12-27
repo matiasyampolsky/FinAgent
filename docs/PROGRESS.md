@@ -42,20 +42,21 @@ Status legend: `[x]` done and verified, `[ ]` pending, `[~]` partially done (see
 - [ ] 6 spec questions verified with real LLM (pending `LLM_API_KEY`)
 
 ## H4 Web
-- [ ] Next.js app (login, chat, suggestions, New chat, tool panel, summary + chart)
-- [ ] Loading / empty / error / retry states, a11y
-- [ ] Vitest unit tests, Playwright E2E
+- [x] Next.js app (login, chat, suggestions, New chat, tool panel, summary + chart, `apps/web/`)
+- [x] Loading / empty / error / retry states, a11y, `"Demo with synthetic data"` banner, server-side proxy
+- [x] Vitest unit tests (11 passed), ESLint, `tsc --noEmit`, standalone build, Playwright E2E (1 passed vs live API + Postgres)
 - [ ] Manual browser verification with screenshots
 
 ## H5 Evals
-- [ ] 40 cases (20/8/5/4/3)
-- [ ] Independent expected values
-- [ ] `make eval` + `evals/report.md` from real run
+- [x] 40 cases (20/8/5/4/3) in `apps/api/evals/questions.jsonl`
+- [x] Independent expected values (`apps/api/evals/expected.py`, raw SQL only) + scorer/runner (`apps/api/evals/run_eval.py`) + unit tests (44 total API tests, 92.98% cov)
+- [ ] `make eval` + `evals/report.md` from real run (pending `LLM_API_KEY`)
 
 ## H6 Quality
-- [ ] Backend coverage ≥ 80 %
-- [ ] GitHub Actions green
-- [ ] README (EN)
+- [x] Backend coverage ≥ 80 % (92.98%)
+- [x] GitHub Actions workflow created (`.github/workflows/ci.yml`: api, web, e2e, docker)
+- [ ] GitHub Actions green on remote
+- [x] README (EN) with problem, Mermaid architecture, security, MCP setup, quickstart, decisions, evals, limitations
 
 ## H7 Deploy
 - [ ] Neon DB migrated + seeded
