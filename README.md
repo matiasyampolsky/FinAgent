@@ -36,7 +36,9 @@ FinAgent demonstrates how to build a **production-grade AI agent** where the LLM
 
 ## Live Deployment
 
-- **Production URL**: [https://fin-agent-kohl.vercel.app](https://fin-agent-kohl.vercel.app) *(owner password required)*
+- **Production URL**: [https://fin-agent-kohl.vercel.app](https://fin-agent-kohl.vercel.app)
+- **Demo password** *(read-only synthetic data, unique to this demo)*: `V0BudFrBa4r1G37_cj-kvQ`
+  - Protected by per-IP durable rate limiting (`10/min` chat, `5/min` login) and a global daily cap (`300` chats/day).
 - **Hosting**: Deployed as a single project on **Vercel Services** (*Beta*) — Next.js (`apps/web`) + **private** FastAPI Python runtime (`apps/api`) + **Neon Serverless Postgres** (`iad1`, auto-migrated & seeded on deploy).
 - **Network isolation**: Only the frontend and `/health` are publicly reachable; every FastAPI `/api/*` endpoint is **inaccessible from the public internet** and only reachable over the internal `API_BASE_URL` service binding.
 
