@@ -8,6 +8,13 @@ from a single shared registry exposed via both the FastAPI agent loop and a stdi
 
 > **Demo with synthetic data** — No real bank accounts or user financial data are connected.
 
+## Live Deployment
+
+- **URL**: https://fin-agent-kohl.vercel.app *(owner password required)*
+- **Stack**: Deployed via **Vercel Services** (*Beta*) — Next.js (`apps/web`) + private FastAPI
+  Python runtime (`apps/api`, reached internally via `API_BASE_URL` service binding; only `/health`
+  is exposed publicly) + **Neon Serverless Postgres** (`iad1`, auto-migrated & seeded during build).
+
 ---
 
 ## Problem

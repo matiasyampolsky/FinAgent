@@ -59,8 +59,6 @@ Status legend: `[x]` done and verified, `[ ]` pending, `[~]` partially done (see
 - [x] README (EN) with problem, Mermaid architecture, security, MCP setup, quickstart, decisions, evals, limitations
 
 ## H7 Deploy
-- [~] Deploy config prepared (`render.yaml`, `maxDuration = 60` on Vercel proxy routes, free-tier limits logged in `docs/DECISIONS.md` D11)
-- [ ] Neon DB migrated + seeded
-- [ ] API on Render
-- [ ] Web on Vercel
-- [ ] Public URL tested end to end
+- [x] Neon Postgres provisioned in Vercel Marketplace (`iad1`), migrated (`0001`) + seeded (`2,206` rows, fingerprint `7543d134...`) automatically via `apps/api/scripts/vercel_build.py`
+- [x] API (private FastAPI service via `API_BASE_URL` binding) + Web (Next.js) deployed together via Vercel Services (`dpl_HnwehUGEtUEh5XMXGmZQEayhtkHd`, `READY`)
+- [x] Public URL `https://fin-agent-kohl.vercel.app` tested end to end (10/10 checks passed: `/health` 200 ok, unauth protection, cookie flags `HttpOnly`/`Secure`/`SameSite=Lax`, Dec 2026 summary, real Gemini chat + follow-up memory, conversation persistence, logout)
