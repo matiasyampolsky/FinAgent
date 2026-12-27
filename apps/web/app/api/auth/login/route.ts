@@ -1,51 +1,49 @@
 import { NextResponse } from "next/server";
 
-import { errorJson } from "@/lib/backend";
-import { getServerConfig } from "@/lib/env";
-import {
-  checkLoginRateLimit,
-  createSessionToken,
-  extractClientIp,
-  isSecureRequest,
-  sessionCookieOptions,
-  verifyPassword,
-} from "@/lib/session";
+import { errorJson, proxyToBackend } from "@/lib/backend";
+import { isSecureRequest, sessionCookieOptions } from "@/lib/session";
+
+export const maxDuration = 60;
 
 export async function POST(request: Request) {
-  const cfg = getServerConfig();
-  if (!cfg.accessPassword || !cfg.sessionSecret) {
-    return errorJson(503, "server_misconfigured", "Authentication is not configured.");
-  }
-
-  const ip = extractClientIp(request.headers);
-  const retryAfter = checkLoginRateLimit(ip, cfg.rateLimitLoginPerMinute);
-  if (retryAfter !== null) {
-    const res = errorJson(
-      429,
-      "rate_limited",
-      `Too many login attempts. Please try again in ${retryAfter}s.`,
-    );
-    res.headers.set("Retry-After", String(retryAfter));
-    return res;
-  }
-
   let password = "";
+  let totpCode: string | undefined;
   try {
-    const body = (await request.json()) as { password?: unknown };
+    const body = (await request.json()) as { password?: unknown; totp_code?: unknown };
     if (typeof body.password === "string") {
       password = body.password;
+    }
+    if (typeof body.totp_code === "string" && body.totp_code.trim()) {
+      totpCode = body.totp_code.trim();
     }
   } catch {
     return errorJson(400, "bad_request", "Invalid JSON body.");
   }
 
-  if (!verifyPassword(password, cfg.accessPassword)) {
-    return errorJson(401, "unauthorized", "Incorrect password. Please try again.");
+  if (!password) {
+    return errorJson(401, "unauthorized", "Please enter your password.");
   }
 
-  const token = createSessionToken(cfg.sessionSecret);
-  const response = NextResponse.json({ authenticated: true }, { status: 200 });
+  const backendRes = await proxyToBackend("/api/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ password, totp_code: totpCode }),
+    requestHeaders: request.headers,
+  });
+
+  if (!backendRes.ok) {
+    return backendRes;
+  }
+
+  const data = (await backendRes.json()) as { token?: string; max_age_seconds?: number };
+  if (!data.token) {
+    return errorJson(502, "backend_error", "Authentication service returned an invalid response.");
+  }
+
   const secure = isSecureRequest(request.headers, request.url);
-  response.cookies.set({ ...sessionCookieOptions(undefined, secure), value: token });
+  const response = NextResponse.json({ authenticated: true }, { status: 200 });
+  response.cookies.set({
+    ...sessionCookieOptions(data.max_age_seconds, secure),
+    value: data.token,
+  });
   return response;
 }

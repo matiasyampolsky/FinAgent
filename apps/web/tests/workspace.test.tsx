@@ -140,4 +140,21 @@ describe("FinanceWorkspace", () => {
     fireEvent.click(screen.getByRole("button", { name: /new chat/i }));
     expect(screen.getByText("Ask anything about your spending")).toBeInTheDocument();
   });
+
+  it("renders optional 2FA input on LoginScreen when mfaEnabled is true", async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response(JSON.stringify({ authenticated: true }), { status: 200 }));
+    const onSuccess = vi.fn();
+
+    render(<LoginScreen mfaEnabled onSuccess={onSuccess} />);
+    fireEvent.change(screen.getByLabelText(/owner password/i), { target: { value: "pw" } });
+    fireEvent.change(screen.getByLabelText(/authenticator code/i), {
+      target: { value: "123456" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /sign in/i }));
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1));
+    const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as Record<string, unknown>;
+    expect(body.totp_code).toBe("123456");
+  });
 });

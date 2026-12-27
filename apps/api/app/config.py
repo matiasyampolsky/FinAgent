@@ -55,6 +55,11 @@ class Settings(BaseSettings):
     # Security.
     api_key: SecretStr = SecretStr("")
     access_password: SecretStr = SecretStr("")
+    # Optional Base32 secret for RFC 6238 TOTP 2FA. When empty, password-only login is used.
+    totp_secret: SecretStr = SecretStr("")
+    session_ttl_hours: int = Field(default=8, ge=1, le=168)
+    login_lockout_max_failures: int = Field(default=10, ge=3)
+    login_lockout_window_minutes: int = Field(default=15, ge=1)
     cors_origins: str = "http://localhost:3000"
 
     # Abuse / quota protection.

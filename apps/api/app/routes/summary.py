@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.config import Settings
 from app.db.session import get_session
 from app.errors import ApiError
-from app.security import client_ip, get_app_settings, require_api_key
+from app.security import check_db_rate_limit, client_ip, get_app_settings, require_api_key
 from app.services.finance import get_monthly_summary
 
 router = APIRouter(prefix="/api", dependencies=[Depends(require_api_key)])
@@ -34,7 +34,13 @@ def summary(
     session: Session = Depends(get_session),  # noqa: B008
     settings: Settings = Depends(get_app_settings),  # noqa: B008
 ) -> dict[str, object]:
-    request.app.state.other_limiter.check(client_ip(request), settings.rate_limit_other_per_minute)
+    check_db_rate_limit(
+        session,
+        bucket="other",
+        key=client_ip(request),
+        limit=settings.rate_limit_other_per_minute,
+        window_s=60,
+    )
     target = month if month is not None else settings.reference_date.strftime("%Y-%m")
     year, month_num = _parse_month(target)
     return get_monthly_summary(session, year, month_num, currency=settings.currency)

@@ -98,33 +98,36 @@ def test_chat_validation_and_unknown_conversation() -> None:
 
 def test_summary_default_explicit_and_invalid_month() -> None:
     client = _make_client(FakeLLM([]))
-    default_resp = client.get("/api/summary", headers=HEADERS)
+    hdr = {**HEADERS, "X-Forwarded-For": "198.51.100.55"}
+    default_resp = client.get("/api/summary", headers=hdr)
     assert default_resp.status_code == 200
     assert default_resp.json()["month"] == "2026-12"
     assert default_resp.json()["total_income_cents"] == 1_960_000
 
-    nov_resp = client.get("/api/summary?month=2026-11", headers=HEADERS)
+    nov_resp = client.get("/api/summary?month=2026-11", headers=hdr)
     assert nov_resp.status_code == 200
     assert nov_resp.json()["month"] == "2026-11"
     assert nov_resp.json()["end_date"] == "2026-11-30"
 
-    assert client.get("/api/summary?month=2026-13", headers=HEADERS).status_code == 422
-    assert client.get("/api/summary?month=bad", headers=HEADERS).status_code == 422
+    assert client.get("/api/summary?month=2026-13", headers=hdr).status_code == 422
+    assert client.get("/api/summary?month=bad", headers=hdr).status_code == 422
 
 
 def test_rate_limit_and_daily_cap() -> None:
     llm = FakeLLM([LLMResponse(content="a"), LLMResponse(content="b")])
     client = _make_client(llm, rate_limit_chat_per_minute=2)
-    assert client.post("/api/chat", headers=HEADERS, json={"message": "1"}).status_code == 200
-    assert client.post("/api/chat", headers=HEADERS, json={"message": "2"}).status_code == 200
-    limited = client.post("/api/chat", headers=HEADERS, json={"message": "3"})
+    rl_headers = {**HEADERS, "X-Forwarded-For": "198.51.100.77"}
+    assert client.post("/api/chat", headers=rl_headers, json={"message": "1"}).status_code == 200
+    assert client.post("/api/chat", headers=rl_headers, json={"message": "2"}).status_code == 200
+    limited = client.post("/api/chat", headers=rl_headers, json={"message": "3"})
     assert limited.status_code == 429
     assert limited.json()["error"]["code"] == "rate_limited"
     assert "retry-after" in limited.headers
 
     # Daily cap of 1 should immediately block when agent_runs already exist today.
     capped_client = _make_client(FakeLLM([]), daily_chat_cap=1)
-    capped = capped_client.post("/api/chat", headers=HEADERS, json={"message": "blocked"})
+    cap_headers = {**HEADERS, "X-Forwarded-For": "198.51.100.78"}
+    capped = capped_client.post("/api/chat", headers=cap_headers, json={"message": "blocked"})
     assert capped.status_code == 429
     assert capped.json()["error"]["code"] == "daily_cap_reached"
 

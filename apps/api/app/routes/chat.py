@@ -13,7 +13,13 @@ from app.agent.runner import run_agent
 from app.config import Settings
 from app.db.session import get_session
 from app.llm.base import LLMClient
-from app.security import check_daily_chat_cap, client_ip, get_app_settings, require_api_key
+from app.security import (
+    check_daily_chat_cap,
+    check_db_rate_limit,
+    client_ip,
+    get_app_settings,
+    require_api_key,
+)
 
 router = APIRouter(prefix="/api", dependencies=[Depends(require_api_key)])
 
@@ -47,7 +53,13 @@ def chat(
     llm: LLMClient = Depends(get_llm_client),  # noqa: B008
 ) -> ChatResponse:
     ip = client_ip(request)
-    request.app.state.chat_limiter.check(ip, settings.rate_limit_chat_per_minute)
+    check_db_rate_limit(
+        session,
+        bucket="chat",
+        key=ip,
+        limit=settings.rate_limit_chat_per_minute,
+        window_s=60,
+    )
     check_daily_chat_cap(session, settings)
     result = run_agent(
         session=session,

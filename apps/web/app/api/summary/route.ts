@@ -10,5 +10,8 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const month = url.searchParams.get("month");
   const query = month ? `?month=${encodeURIComponent(month)}` : "";
-  return proxyToBackend(`/api/summary${query}`, { method: "GET" });
+  return proxyToBackend(`/api/summary${query}`, {
+    method: "GET",
+    requestHeaders: request.headers,
+  });
 }

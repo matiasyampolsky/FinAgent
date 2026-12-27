@@ -62,3 +62,4 @@ Status legend: `[x]` done and verified, `[ ]` pending, `[~]` partially done (see
 - [x] Neon Postgres provisioned in Vercel Marketplace (`iad1`), migrated (`0001`) + seeded (`2,206` rows, fingerprint `7543d134...`) automatically via `apps/api/scripts/vercel_build.py`
 - [x] API (private FastAPI service via `API_BASE_URL` binding) + Web (Next.js) deployed together via Vercel Services (`dpl_HnwehUGEtUEh5XMXGmZQEayhtkHd`, `READY`)
 - [x] Public URL `https://fin-agent-kohl.vercel.app` tested end to end (10/10 checks passed: `/health` 200 ok, unauth protection, cookie flags `HttpOnly`/`Secure`/`SameSite=Lax`, Dec 2026 summary, real Gemini chat + follow-up memory, conversation persistence, logout)
+- [x] Security hardening pass (migration `0002`: durable Postgres rate limits + brute-force lockout, revocable DB sessions + "Sign out all", optional RFC 6238 TOTP 2FA, strict CSP/HSTS/Permissions-Policy headers, safe GFM Markdown rendering) & portfolio-grade `README.md`

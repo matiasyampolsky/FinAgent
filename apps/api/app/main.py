@@ -16,8 +16,7 @@ from app.errors import install_error_handlers
 from app.llm.base import LLMClient
 from app.llm.openai_compat import OpenAICompatClient
 from app.logging_config import configure_logging, request_id_var
-from app.routes import chat, conversations, health, summary
-from app.security import SlidingWindowRateLimiter
+from app.routes import auth, chat, conversations, health, summary
 
 logger = logging.getLogger("app.request")
 _REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._-]{8,64}$")
@@ -38,8 +37,6 @@ def create_app(
         openapi_url=None if is_prod else "/openapi.json",
     )
     app.state.settings = settings
-    app.state.chat_limiter = SlidingWindowRateLimiter(window_s=60.0)
-    app.state.other_limiter = SlidingWindowRateLimiter(window_s=60.0)
     app.state.llm_client = llm_client or OpenAICompatClient(
         base_url=settings.llm_base_url,
         api_key=settings.llm_api_key.get_secret_value(),
@@ -85,6 +82,7 @@ def create_app(
             request_id_var.reset(token)
 
     app.include_router(health.router)
+    app.include_router(auth.router)
     app.include_router(chat.router)
     app.include_router(conversations.router)
     app.include_router(summary.router)

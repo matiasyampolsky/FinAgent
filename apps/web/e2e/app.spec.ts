@@ -8,8 +8,9 @@ test.describe("FinAgent web flow", () => {
   }) => {
     test.skip(!PASSWORD, "E2E_PASSWORD environment variable is required");
 
-    // 1. Unauthenticated view shows login screen & synthetic data banner, never financial data.
-    await page.goto("/");
+    // 1. Unauthenticated view shows login screen, CSP header, & synthetic data banner.
+    const homeResp = await page.goto("/");
+    expect(homeResp?.headers()["content-security-policy"]).toContain("default-src 'self'");
     await expect(page.getByText("Demo with synthetic data")).toBeVisible();
     await expect(page.getByLabel("Owner password")).toBeVisible();
     await expect(page.getByText("Spending by category")).toHaveCount(0);
@@ -88,8 +89,8 @@ test.describe("FinAgent web flow", () => {
     await page.getByRole("button", { name: "New chat" }).click();
     await expect(page.getByText("Ask anything about your spending")).toBeVisible();
 
-    // 7. Sign out returns to login screen.
-    await page.getByRole("button", { name: "Sign out" }).click();
+    // 7. Sign out all revokes session on the server and returns to login screen.
+    await page.getByRole("button", { name: "Sign out all" }).click();
     await expect(page.getByLabel("Owner password")).toBeVisible();
   });
 });

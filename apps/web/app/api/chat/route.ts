@@ -15,5 +15,9 @@ export async function POST(request: Request) {
     return errorJson(400, "bad_request", "Invalid JSON body.");
   }
 
-  return proxyToBackend("/api/chat", { method: "POST", body: bodyText });
+  return proxyToBackend("/api/chat", {
+    method: "POST",
+    body: bodyText,
+    requestHeaders: request.headers,
+  });
 }

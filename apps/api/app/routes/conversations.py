@@ -15,7 +15,7 @@ from app.config import Settings
 from app.db.models import AgentRun, Conversation, Message
 from app.db.session import get_session
 from app.errors import ApiError
-from app.security import client_ip, get_app_settings, require_api_key
+from app.security import check_db_rate_limit, client_ip, get_app_settings, require_api_key
 
 router = APIRouter(prefix="/api", dependencies=[Depends(require_api_key)])
 
@@ -42,7 +42,13 @@ def get_conversation(
     session: Session = Depends(get_session),  # noqa: B008
     settings: Settings = Depends(get_app_settings),  # noqa: B008
 ) -> ConversationOut:
-    request.app.state.other_limiter.check(client_ip(request), settings.rate_limit_other_per_minute)
+    check_db_rate_limit(
+        session,
+        bucket="other",
+        key=client_ip(request),
+        limit=settings.rate_limit_other_per_minute,
+        window_s=60,
+    )
     conversation = session.get(Conversation, conversation_id)
     if conversation is None:
         raise ApiError(404, "not_found", f"Conversation '{conversation_id}' was not found.")

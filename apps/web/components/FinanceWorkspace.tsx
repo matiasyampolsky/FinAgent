@@ -119,8 +119,12 @@ export function FinanceWorkspace({ initialMonth }: FinanceWorkspaceProps) {
     setDraft("");
   }
 
-  async function handleSignOut() {
-    await fetch("/api/auth/logout", { method: "POST" });
+  async function handleSignOut(revokeAll = false) {
+    await fetch("/api/auth/logout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ revoke_all: revokeAll }),
+    });
     window.location.reload();
   }
 
@@ -152,10 +156,18 @@ export function FinanceWorkspace({ initialMonth }: FinanceWorkspaceProps) {
             </button>
             <button
               type="button"
-              onClick={() => void handleSignOut()}
+              onClick={() => void handleSignOut(false)}
               className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
             >
               Sign out
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleSignOut(true)}
+              title="Revoke all active sessions across all browsers"
+              className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-red-50 hover:text-red-700"
+            >
+              Sign out all
             </button>
           </div>
         </div>

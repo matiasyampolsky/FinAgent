@@ -1,52 +1,35 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  SESSION_COOKIE_NAME,
   SESSION_TTL_SECONDS,
-  checkLoginRateLimit,
-  createSessionToken,
-  resetLoginRateLimitsForTests,
-  verifyPassword,
-  verifySessionToken,
+  extractClientIp,
+  isSecureRequest,
+  sessionCookieOptions,
 } from "@/lib/session";
 
-const SECRET = "unit-test-secret-value-at-least-32-chars";
-
-describe("session tokens", () => {
-  it("accepts a freshly signed token", () => {
-    const now = 1_700_000_000_000;
-    const token = createSessionToken(SECRET, now);
-    expect(verifySessionToken(token, SECRET, now + 1000)).toBe(true);
+describe("session cookie helpers", () => {
+  it("uses 8-hour HttpOnly SameSite=Lax defaults", () => {
+    expect(SESSION_TTL_SECONDS).toBe(60 * 60 * 8);
+    const opts = sessionCookieOptions(SESSION_TTL_SECONDS, true);
+    expect(opts.name).toBe(SESSION_COOKIE_NAME);
+    expect(opts.httpOnly).toBe(true);
+    expect(opts.sameSite).toBe("lax");
+    expect(opts.secure).toBe(true);
+    expect(opts.maxAge).toBe(28_800);
   });
 
-  it("rejects tampered tokens, wrong secrets, and expired tokens", () => {
-    const now = 1_700_000_000_000;
-    const token = createSessionToken(SECRET, now);
-    expect(verifySessionToken(`${token}x`, SECRET, now)).toBe(false);
-    expect(verifySessionToken(token, "wrong-secret", now)).toBe(false);
-    expect(verifySessionToken("not-a-token", SECRET, now)).toBe(false);
-    expect(verifySessionToken(undefined, SECRET, now)).toBe(false);
-    expect(
-      verifySessionToken(token, SECRET, now + (SESSION_TTL_SECONDS + 1) * 1000),
-    ).toBe(false);
+  it("extracts the first client IP from X-Forwarded-For", () => {
+    const h = new Headers({ "x-forwarded-for": "203.0.113.5, 10.0.0.1" });
+    expect(extractClientIp(h)).toBe("203.0.113.5");
+    expect(extractClientIp(new Headers({ "x-real-ip": "198.51.100.2" }))).toBe("198.51.100.2");
+    expect(extractClientIp(new Headers())).toBe("local");
   });
-});
 
-describe("verifyPassword", () => {
-  it("matches exact password and rejects empty or wrong inputs", () => {
-    expect(verifyPassword("correct-horse", "correct-horse")).toBe(true);
-    expect(verifyPassword("wrong", "correct-horse")).toBe(false);
-    expect(verifyPassword("", "correct-horse")).toBe(false);
-    expect(verifyPassword("correct-horse", "")).toBe(false);
-  });
-});
-
-describe("checkLoginRateLimit", () => {
-  it("blocks after exceeding limit within 60s and resets afterwards", () => {
-    resetLoginRateLimitsForTests();
-    const start = 10_000;
-    expect(checkLoginRateLimit("1.2.3.4", 2, start)).toBeNull();
-    expect(checkLoginRateLimit("1.2.3.4", 2, start + 1000)).toBeNull();
-    expect(checkLoginRateLimit("1.2.3.4", 2, start + 2000)).toBeGreaterThan(0);
-    expect(checkLoginRateLimit("1.2.3.4", 2, start + 61_000)).toBeNull();
+  it("detects secure requests from x-forwarded-proto or URL scheme", () => {
+    expect(isSecureRequest(new Headers({ "x-forwarded-proto": "https" }))).toBe(true);
+    expect(isSecureRequest(new Headers({ "x-forwarded-proto": "http" }))).toBe(false);
+    expect(isSecureRequest(new Headers(), "https://fin-agent-kohl.vercel.app/")).toBe(true);
+    expect(isSecureRequest(new Headers(), "http://127.0.0.1:3000/")).toBe(false);
   });
 });

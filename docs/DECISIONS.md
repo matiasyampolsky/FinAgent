@@ -98,3 +98,23 @@ using **Vercel Services** (*Beta on all plans*):
 - `apps/api/scripts/vercel_build.py` runs Alembic migrations + idempotent seed during build when a
   non-local `DATABASE_URL` (e.g. Neon Postgres via Vercel Marketplace) is present.
 - `render.yaml` remains in the repository as an alternative Docker backend deployment target.
+
+## D13. Hardened security (durable rate limits, revocable DB sessions, optional TOTP 2FA, strict CSP)
+- **Durable multi-instance rate limiting (`rate_limit_hits` table, migration `0002`)**: replaced
+  in-memory per-process limiters with PostgreSQL-backed sliding windows keyed by SHA-256 hash of
+  the client IP (raw IPs are never stored). Enforced consistently across serverless instances for
+  chat (`10/min`), general endpoints (`60/min`), login (`5/min`), and brute-force login lockout
+  (`10` failed attempts per `15 min`, cleared on successful login).
+- **Revocable server-side sessions (`sessions` table, migration `0002`)**: replaced stateless HMAC
+  cookies with opaque 256-bit random tokens (`secrets.token_urlsafe(32)`) stored exclusively as
+  SHA-256 digests in PostgreSQL with an **8-hour TTL** (`SESSION_TTL_HOURS=8`). Single-session
+  logout revokes immediately server-side; **"Sign out all"** revokes every active session across
+  all browsers/devices.
+- **Optional RFC 6238 TOTP 2FA (`TOTP_SECRET`)**: pure-stdlib HMAC-SHA1 TOTP verification with ±1
+  step clock-skew tolerance and constant-time comparison. When `TOTP_SECRET` is configured, the
+  login screen automatically displays the 6-digit authenticator code field.
+- **Strict CSP & browser security headers (`apps/web/next.config.ts`)**: `Content-Security-Policy`
+  (`default-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`,
+  `form-action 'self'`, `upgrade-insecure-requests` in production), `Strict-Transport-Security`
+  (2 years, `includeSubDomains; preload`), `X-Frame-Options: DENY`, `X-Content-Type-Options:
+  nosniff`, `Referrer-Policy: no-referrer`, and restrictive `Permissions-Policy`.
